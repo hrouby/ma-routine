@@ -1,8 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { ActiveTab, Category, DayOfWeek, Frequency, RoutineTask } from './types';
 import { useRoutineStore, type NewTaskInput } from './store/useRoutineStore';
+import { getSeasonTheme } from './themes';
+import { SeasonThemeProvider } from './context/ThemeContext';
 import { getIsoWeekday, toDateKey } from './utils/dates';
+import { SeasonalDecor } from './components/SeasonalDecor';
 import { BottomNav } from './components/BottomNav';
 import { TodayView } from './components/TodayView';
 import { WeekView } from './components/WeekView';
@@ -23,10 +26,47 @@ export function App() {
     assignTaskToDate,
     unassignTaskFromDate,
     updateDayTheme,
+    setSeasonTheme,
+    setSeasonalAnimations,
     exportData,
     importData,
     resetToDefaults,
   } = useRoutineStore();
+
+  const activeSeasonTheme = getSeasonTheme(state.seasonTheme);
+
+  // Sync seasonal CSS variables & browser status-bar theme-color
+  useEffect(() => {
+    const root = document.documentElement;
+    const v = activeSeasonTheme.vars;
+    root.style.setProperty('--bg', v.bg);
+    root.style.setProperty('--outer-bg', v.outerBg);
+    root.style.setProperty('--surface', v.surface);
+    root.style.setProperty('--surface-soft', v.surfaceSoft);
+    root.style.setProperty('--surface-warm', v.surfaceWarm);
+    root.style.setProperty('--border', v.border);
+    root.style.setProperty('--border-strong', v.borderStrong);
+    root.style.setProperty('--ink', v.ink);
+    root.style.setProperty('--ink-soft', v.inkSoft);
+    root.style.setProperty('--ink-muted', v.inkMuted);
+    root.style.setProperty('--accent', v.accent);
+    root.style.setProperty('--accent-dark', v.accentDark);
+    root.style.setProperty('--accent-soft', v.accentSoft);
+    root.style.setProperty('--fab-gradient', v.fabGradient);
+    root.style.setProperty('--shadow-fab', v.fabShadow);
+    root.style.setProperty('--lifestyle', v.lifestyle);
+    root.style.setProperty('--lifestyle-bg', v.lifestyleBg);
+    root.style.setProperty('--lifestyle-text', v.lifestyleText);
+    root.style.setProperty('--menage', v.menage);
+    root.style.setProperty('--menage-bg', v.menageBg);
+    root.style.setProperty('--menage-text', v.menageText);
+    root.style.setProperty('--nav-bg', v.navBg);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', v.bg);
+    }
+  }, [activeSeasonTheme]);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('today');
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
@@ -101,12 +141,18 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
-      {toast && (
-        <div className="toast" role="status" aria-live="polite">
-          {toast}
-        </div>
-      )}
+    <SeasonThemeProvider theme={activeSeasonTheme}>
+      <div className="app-shell" data-theme={activeSeasonTheme.id}>
+        <SeasonalDecor
+          theme={activeSeasonTheme}
+          animationsEnabled={state.seasonalAnimations}
+        />
+
+        {toast && (
+          <div className="toast" role="status" aria-live="polite">
+            {toast}
+          </div>
+        )}
 
       <main className="app-main">
         {activeTab === 'today' && (
@@ -123,6 +169,7 @@ export function App() {
             onUnassignDate={unassignTaskFromDate}
             onOpenSchedulePicker={(task) => setSchedulingTask(task)}
             onGoToRoutines={() => handleChangeTab('routines')}
+            onGoToSettings={() => handleChangeTab('settings')}
           />
         )}
 
@@ -155,6 +202,10 @@ export function App() {
           <SettingsView
             tasks={state.tasks}
             dayThemes={state.dayThemes}
+            seasonTheme={state.seasonTheme}
+            seasonalAnimations={state.seasonalAnimations}
+            onChangeSeasonTheme={setSeasonTheme}
+            onToggleSeasonalAnimations={setSeasonalAnimations}
             onUpdateDayTheme={updateDayTheme}
             onExportData={exportData}
             onImportData={importData}
@@ -197,7 +248,8 @@ export function App() {
         onAssignDate={handleAssignDate}
         onUnassignDate={unassignTaskFromDate}
       />
-    </div>
+      </div>
+    </SeasonThemeProvider>
   );
 }
 

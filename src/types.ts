@@ -1,3 +1,5 @@
+import type { SeasonThemeId } from './themes';
+
 export type Category = 'lifestyle' | 'menage';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'once';
@@ -43,6 +45,8 @@ export interface RoutineAppState {
   completions: CompletionsMap;
   scheduledDates: ScheduledDatesMap;
   dayThemes: DayThemesMap;
+  seasonTheme: SeasonThemeId;
+  seasonalAnimations: boolean;
 }
 
 export type ActiveTab = 'today' | 'week' | 'routines' | 'settings';

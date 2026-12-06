@@ -1,17 +1,25 @@
 import { useRef, useState } from 'react';
 import {
+  Check,
   Download,
   Home,
+  Palette,
   RotateCcw,
   Smartphone,
+  Sparkles,
   Upload,
 } from 'lucide-react';
-import { DAYS_META } from '../constants';
+import { useSeasonTheme } from '../context/ThemeContext';
+import { SEASON_THEME_LIST, type SeasonThemeId } from '../themes';
 import type { DayOfWeek, DayThemesMap, RoutineTask } from '../types';
 
 interface SettingsViewProps {
   tasks: RoutineTask[];
   dayThemes: DayThemesMap;
+  seasonTheme: SeasonThemeId;
+  seasonalAnimations: boolean;
+  onChangeSeasonTheme: (id: SeasonThemeId) => void;
+  onToggleSeasonalAnimations: (enabled: boolean) => void;
   onUpdateDayTheme: (day: DayOfWeek, theme: string) => void;
   onExportData: () => string;
   onImportData: (json: string) => { ok: boolean; error?: string };
@@ -22,6 +30,10 @@ interface SettingsViewProps {
 export function SettingsView({
   tasks,
   dayThemes,
+  seasonTheme,
+  seasonalAnimations,
+  onChangeSeasonTheme,
+  onToggleSeasonalAnimations,
   onUpdateDayTheme,
   onExportData,
   onImportData,
@@ -30,6 +42,7 @@ export function SettingsView({
 }: SettingsViewProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const { daysMeta } = useSeasonTheme();
 
   const lifestyleCount = tasks.filter((t) => t.category === 'lifestyle').length;
   const menageCount = tasks.filter((t) => t.category === 'menage').length;
@@ -69,6 +82,96 @@ export function SettingsView({
         <div>
           <h1 className="page-title">Réglages</h1>
           <p className="page-subtitle">Personnalisation & sauvegarde locale</p>
+        </div>
+      </div>
+
+      {/* Seasonal Theme Picker */}
+      <div className="card">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 6,
+          }}
+        >
+          <Palette size={18} color="var(--accent)" />
+          <h2 className="section-title" style={{ margin: 0 }}>
+            Thème de saison
+          </h2>
+        </div>
+        <p style={{ fontSize: 12.5, color: 'var(--ink-soft)', margin: '0 0 12px' }}>
+          Changez l'ambiance de toute l'application selon la saison en 1 clic.
+        </p>
+
+        <div className="season-grid">
+          {SEASON_THEME_LIST.map((item) => {
+            const active = item.id === seasonTheme;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`season-card ${active ? 'active' : ''}`}
+                onClick={() => {
+                  onChangeSeasonTheme(item.id);
+                  onShowToast(`Thème ${item.emoji} ${item.name} activé !`);
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                  }}
+                >
+                  <span style={{ fontWeight: 800, fontSize: 14 }}>
+                    {item.emoji} {item.name}
+                  </span>
+                  {active && <Check size={15} strokeWidth={3} color="var(--accent-dark)" />}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--ink-soft)', lineHeight: 1.3 }}>
+                  {item.tagline}
+                </div>
+                <div className="season-swatches">
+                  {item.previewColors.map((hex, i) => (
+                    <span
+                      key={i}
+                      className="season-swatch"
+                      style={{ backgroundColor: hex }}
+                    />
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: 12,
+            paddingTop: 11,
+            borderTop: '1px solid var(--border)',
+            gap: 10,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+            <Sparkles size={15} color="var(--accent)" />
+            <span style={{ fontSize: 13, fontWeight: 700 }}>
+              Animations saisonnières (flocons, pétales…)
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`choice-chip ${seasonalAnimations ? 'active' : ''}`}
+            style={{ padding: '5px 11px', fontSize: 12 }}
+            onClick={() => onToggleSeasonalAnimations(!seasonalAnimations)}
+          >
+            {seasonalAnimations ? 'Activées' : 'Désactivées'}
+          </button>
         </div>
       </div>
 
@@ -134,7 +237,7 @@ export function SettingsView({
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {DAYS_META.map((day) => (
+          {daysMeta.map((day) => (
             <div
               key={day.id}
               style={{

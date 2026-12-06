@@ -1,4 +1,4 @@
-import { DAYS_META } from '../constants';
+import { useSeasonTheme } from '../context/ThemeContext';
 import type { DayOfWeek } from '../types';
 
 interface QuickAssignBarProps {
@@ -8,17 +8,17 @@ interface QuickAssignBarProps {
 }
 
 /**
- * 1-tap pastel day-of-week selector (L M M J V S D)
- * Matches the 7 signature colors of the paper binder.
+ * 1-tap seasonal day-of-week selector (L M M J V S D)
  */
 export function QuickAssignBar({
   selectedDays,
   onToggleDay,
   size = 'sm',
 }: QuickAssignBarProps) {
+  const { daysMeta } = useSeasonTheme();
   return (
     <div className="day-pills-row" role="group" aria-label="Jours assignés">
-      {DAYS_META.map((day) => {
+      {daysMeta.map((day) => {
         const isSelected = selectedDays.includes(day.id);
         return (
           <button

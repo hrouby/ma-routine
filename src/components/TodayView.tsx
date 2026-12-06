@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { DAYS_META, getDayMeta } from '../constants';
+import { useSeasonTheme } from '../context/ThemeContext';
 import type {
   Category,
   CategoryFilter,
@@ -49,6 +49,7 @@ interface TodayViewProps {
   onUnassignDate: (taskId: string, dateKey: string) => void;
   onOpenSchedulePicker: (task: RoutineTask) => void;
   onGoToRoutines: () => void;
+  onGoToSettings: () => void;
 }
 
 export function TodayView({
@@ -64,8 +65,10 @@ export function TodayView({
   onUnassignDate,
   onOpenSchedulePicker,
   onGoToRoutines,
+  onGoToSettings,
 }: TodayViewProps) {
   const [filter, setFilter] = useState<CategoryFilter>('all');
+  const { theme, daysMeta, getDayMeta } = useSeasonTheme();
 
   const today = useMemo(() => new Date(), []);
   const dateKey = toDateKey(selectedDate);
@@ -222,6 +225,15 @@ export function TodayView({
       {/* Header with week navigation */}
       <div className="page-header">
         <div>
+          <button
+            type="button"
+            className="season-pill-badge"
+            onClick={onGoToSettings}
+            title="Changer de thème de saison"
+          >
+            <span>{theme.emoji}</span>
+            <span>Ambiance {theme.name}</span>
+          </button>
           <h1 className="page-title">{isTodaySelected ? "Aujourd'hui" : dayMeta.full}</h1>
           <p className="page-subtitle">{formatFrenchDateFull(selectedDate)}</p>
         </div>
@@ -259,7 +271,7 @@ export function TodayView({
       {/* 7-day interactive pastel strip */}
       <div className="day-strip">
         {weekDates.map((d, idx) => {
-          const meta = DAYS_META[idx];
+          const meta = daysMeta[idx];
           const selected = isSameDay(d, selectedDate);
           const isToday = isSameDay(d, today);
           const ratio = getDayCompletionRatio(d);

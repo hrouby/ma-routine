@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CalendarPlus, Trash2, X } from 'lucide-react';
-import { getDayMeta } from '../constants';
+import { useSeasonTheme } from '../context/ThemeContext';
 import type { RoutineTask } from '../types';
 import {
   addDays,
@@ -30,6 +30,7 @@ export function ScheduleDateSheet({
   onUnassignDate,
 }: ScheduleDateSheetProps) {
   const [customDate, setCustomDate] = useState(() => toDateKey(new Date()));
+  const { getDayMeta } = useSeasonTheme();
 
   if (!task) return null;
 

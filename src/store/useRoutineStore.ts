@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_DAY_THEMES } from '../constants';
 import { DEFAULT_TASKS } from '../data/defaultTasks';
+import { DEFAULT_SEASON_THEME, getSeasonTheme, type SeasonThemeId } from '../themes';
 import type {
   Category,
   DayOfWeek,
@@ -13,7 +14,7 @@ const STORAGE_KEY = 'ma-routine-pwa-state-v1';
 
 function createInitialState(): RoutineAppState {
   return {
-    version: 1,
+    version: 2,
     tasks: DEFAULT_TASKS.map((t) => ({
       ...t,
       daysOfWeek: t.daysOfWeek ? [...t.daysOfWeek] : undefined,
@@ -21,6 +22,8 @@ function createInitialState(): RoutineAppState {
     completions: {},
     scheduledDates: {},
     dayThemes: { ...DEFAULT_DAY_THEMES },
+    seasonTheme: DEFAULT_SEASON_THEME,
+    seasonalAnimations: true,
   };
 }
 
@@ -33,7 +36,7 @@ function loadState(): RoutineAppState {
       return createInitialState();
     }
     return {
-      version: parsed.version ?? 1,
+      version: parsed.version ?? 2,
       tasks: parsed.tasks,
       completions: parsed.completions && typeof parsed.completions === 'object' ? parsed.completions : {},
       scheduledDates:
@@ -42,6 +45,8 @@ function loadState(): RoutineAppState {
         ...DEFAULT_DAY_THEMES,
         ...(parsed.dayThemes || {}),
       },
+      seasonTheme: getSeasonTheme(parsed.seasonTheme).id,
+      seasonalAnimations: parsed.seasonalAnimations !== undefined ? Boolean(parsed.seasonalAnimations) : true,
     };
   } catch {
     return createInitialState();
@@ -207,6 +212,20 @@ export function useRoutineStore() {
     }));
   }, []);
 
+  const setSeasonTheme = useCallback((seasonTheme: SeasonThemeId) => {
+    setState((prev) => ({
+      ...prev,
+      seasonTheme,
+    }));
+  }, []);
+
+  const setSeasonalAnimations = useCallback((enabled: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      seasonalAnimations: enabled,
+    }));
+  }, []);
+
   const exportData = useCallback((): string => {
     return JSON.stringify(state, null, 2);
   }, [state]);
@@ -218,7 +237,7 @@ export function useRoutineStore() {
         return { ok: false, error: 'Fichier de sauvegarde invalide.' };
       }
       setState({
-        version: parsed.version ?? 1,
+        version: parsed.version ?? 2,
         tasks: parsed.tasks,
         completions: parsed.completions || {},
         scheduledDates: parsed.scheduledDates || {},
@@ -226,6 +245,9 @@ export function useRoutineStore() {
           ...DEFAULT_DAY_THEMES,
           ...(parsed.dayThemes || {}),
         },
+        seasonTheme: getSeasonTheme(parsed.seasonTheme).id,
+        seasonalAnimations:
+          parsed.seasonalAnimations !== undefined ? Boolean(parsed.seasonalAnimations) : true,
       });
       return { ok: true };
     } catch {
@@ -234,7 +256,11 @@ export function useRoutineStore() {
   }, []);
 
   const resetToDefaults = useCallback(() => {
-    setState(createInitialState());
+    setState((prev) => ({
+      ...createInitialState(),
+      seasonTheme: prev.seasonTheme,
+      seasonalAnimations: prev.seasonalAnimations,
+    }));
   }, []);
 
   return {
@@ -248,6 +274,8 @@ export function useRoutineStore() {
     assignTaskToDate,
     unassignTaskFromDate,
     updateDayTheme,
+    setSeasonTheme,
+    setSeasonalAnimations,
     exportData,
     importData,
     resetToDefaults,

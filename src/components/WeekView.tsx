@@ -8,7 +8,7 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
-import { DAYS_META } from '../constants';
+import { useSeasonTheme } from '../context/ThemeContext';
 import type {
   Category,
   CategoryFilter,
@@ -46,6 +46,7 @@ export function WeekView({
   onQuickAdd,
 }: WeekViewProps) {
   const [subMode, setSubMode] = useState<WeekSubMode>('assign');
+  const { daysMeta } = useSeasonTheme();
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [search, setSearch] = useState('');
   const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
@@ -261,7 +262,7 @@ export function WeekView({
       {/* MODE 2: VISUAL 7-DAY CARDS (like the paper binder!) */}
       {subMode === 'days' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {DAYS_META.map((day, idx) => {
+          {daysMeta.map((day, idx) => {
             const dDate = weekDates[idx];
             const dKey = toDateKey(dDate);
             const dayTasks = tasks.filter(
@@ -486,7 +487,7 @@ export function WeekView({
             <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--ink-muted)' }}>
               ROUTINE
             </span>
-            {DAYS_META.map((day) => (
+            {daysMeta.map((day) => (
               <span
                 key={day.id}
                 style={{
@@ -536,7 +537,7 @@ export function WeekView({
                 </span>
               </button>
 
-              {DAYS_META.map((day, idx) => {
+              {daysMeta.map((day, idx) => {
                 const dKey = toDateKey(weekDates[idx]);
                 const done = isCompleted(task.id, dKey);
                 return (
